@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest        # macOS + Xcode 15（Capacitor 6 需要 Xcode 15+）
+    runs-on: macos-latest        # GitHub 当前 macOS runner（Xcode 15+，兼容 Capacitor 6）
     timeout-minutes: 40
 
     steps:
