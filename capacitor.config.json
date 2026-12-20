@@ -1,0 +1,22 @@
+{
+  "appId": "com.luoj.luoxi.ios",
+  "appName": "洛息",
+  "webDir": "www",
+  "server": {
+    "url": "https://luoxi.dlsorg.cc.cd/wx/",
+    "cleartext": true,
+    "androidInsecureFileModeEnabled": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "swiftVersion": 5.10
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 1500,
+      "backgroundColor": "#1E3A8A",
+      "showSpinner": false
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "luoxi-ios",
+  "version": "6.6.0",
+  "description": "洛息 iPhone 版 - Capacitor WebView 壳",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Using remote server URL, no local build needed'",
+    "add:ios": "npx cap add ios",
+    "sync": "npx cap sync ios"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/ios": "6.2.1"
+  }
+}

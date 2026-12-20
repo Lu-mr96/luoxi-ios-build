@@ -1,0 +1,71 @@
+name: 构建洛息 iPhone 版 IPA
+
+# 手动触发（无需每次提交都编译）
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14        # macOS + Xcode 15（Capacitor 6 需要 Xcode 15+）
+    timeout-minutes: 40
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装 Capacitor 依赖
+        run: npm install --no-audit --no-fund
+
+      - name: 生成 iOS 原生工程
+        run: npx cap add ios
+
+      - name: 同步配置到 iOS 工程
+        run: npx cap sync ios
+
+      - name: 安装 CocoaPods 依赖
+        working-directory: ios/App
+        run: pod install
+
+      - name: 编译并导出未签名 IPA
+        working-directory: ios/App
+        run: |
+          set -e
+
+          APP_DIR="build/Build/Products/Release-iphoneos"
+
+          # 编译（禁用签名，供用户自签）
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIED="" \
+            build
+
+          # 确认 App.app 已生成
+          if [ ! -d "$APP_DIR/App.app" ]; then
+            echo "编译失败：未找到 App.app"
+            find build -name "*.app" -maxdepth 6
+            exit 1
+          fi
+
+          # 构造 IPA 结构：Payload/App.app
+          mkdir -p Payload
+          cp -R "$APP_DIR/App.app" Payload/
+          zip -qry luoxi.ipa Payload
+          echo "IPA 大小: $(du -h luoxi.ipa | cut -f1)"
+
+      - name: 上传 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: luoxi-iphone-ipa
+          path: ios/App/luoxi.ipa
+          retention-days: 90
